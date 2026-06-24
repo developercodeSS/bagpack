@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PICCOLLO - Premium Backpacks</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Google Identity Services script for OAuth -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Premium Loader styles -->
+  <style>
+    .initial-loader-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #1c3829; /* Brand Green */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999999;
+      font-family: 'Jost', sans-serif;
+      color: #ffffff;
+      transition: opacity 0.5s ease-out;
+    }
+    .initial-loader-content {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .initial-loader-logo {
+      font-family: 'Bebas Neue', 'Jost', sans-serif;
+      font-size: 3.5rem;
+      letter-spacing: 0.15em;
+      color: #ffffff;
+      line-height: 1;
+      animation: initial-loader-logo-fade 1.5s ease-in-out infinite alternate;
+    }
+    .initial-loader-sub {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: #d4a853; /* Brand Gold */
+      margin-top: 0.5rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    .initial-loader-bar-container {
+      width: 120px;
+      height: 2px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      margin-top: 2rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .initial-loader-bar {
+      width: 100%;
+      height: 100%;
+      background-color: #d4a853; /* Brand Gold */
+      position: absolute;
+      left: -100%;
+      animation: initial-loader-progress 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes initial-loader-logo-fade {
+      0% {
+        opacity: 0.6;
+        transform: scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @keyframes initial-loader-progress {
+      0% {
+        left: -100%;
+      }
+      50% {
+        left: 0;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <app-root>
+    <div class="initial-loader-container">
+      <div class="initial-loader-content">
+        <div class="initial-loader-logo">PICCOLLO</div>
+        <div class="initial-loader-sub">Premium Backpacks</div>
+        <div class="initial-loader-bar-container">
+          <div class="initial-loader-bar"></div>
+        </div>
+      </div>
+    </div>
+  </app-root>
+</body>
+</html>

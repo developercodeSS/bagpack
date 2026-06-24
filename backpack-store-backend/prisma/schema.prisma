@@ -1,0 +1,218 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. User Management (with Roles)
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  googleId       String?   @unique
+  name           String
+  passwordHash   String?
+  role           String    @default("user") // "user" or "admin"
+  phone          String?   // User phone number
+  dob            String?   // User date of birth (e.g. YYYY-MM-DD)
+  
+  // Notification preferences
+  orderUpdates   Boolean   @default(true)
+  promotions     Boolean   @default(false)
+  restocks       Boolean   @default(true)
+  newsletter     Boolean   @default(false)
+  
+  otpCode        String?   // Temporary OTP code for auth/forgot password flows
+  otpExpiresAt   DateTime? // Expiration timestamp for security
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  
+  // Relations
+  cart           Cart?
+  orders         Order[]
+  addresses      Address[]
+  reviews        Review[]
+}
+
+// 2. Products Catalog (Aligned with product-list & product-detail)
+model Product {
+  id             Int        @id @default(autoincrement())
+  name           String
+  category       String     // e.g., 'Travel', 'Daily', 'Work', 'Sport'
+  color          String     // Primary color name for filtering (e.g. 'blue', 'green', 'tan')
+  img            String     // Main card image URL
+  price          Float
+  original       Float      // Original price (for discount cross-out)
+  rating         Float      @default(5.0)
+  reviews        String     @default("0") // e.g., "1.2K" or "890"
+  dots           String     // Comma-separated list of available hex color swatches (e.g., "#7ba3be,#7b5ea8,#374151,#1c3829")
+  
+  // Fields to support product-detail.component.ts
+  images         String     // Comma-separated list of gallery image URLs
+  description    String     // Complete text description
+  specifications String     // Comma-separated specifications list
+  features       String     // Comma-separated product features list
+  
+  createdAt      DateTime   @default(now())
+  stock          Int        @default(50)
+  
+  // Dynamic Category Relations
+  categoryId     Int?
+  categoryRef    Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  subcategoryId  Int?
+  subcategoryRef Subcategory? @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  subcategory    String?      // Optional Subcategory name string for easy display
+  
+  // Relations
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  reviewsList    Review[]
+}
+
+// New Models for Dynamic Categories & Subcategories
+model Category {
+  id             Int           @id @default(autoincrement())
+  name           String        @unique
+  img            String?       // Optional category banner image URL
+  subcategories  Subcategory[]
+  products       Product[]
+}
+
+model Subcategory {
+  id             Int       @id @default(autoincrement())
+  name           String
+  categoryId     Int
+  category       Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products       Product[]
+  
+  @@unique([name, categoryId])
+}
+
+
+// 3. Active Shopping Cart
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  
+  items     CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int      @default(1)
+  color     String   // Selected backpack hex color swatch
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 4. E-commerce Orders
+model Order {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtotal    Float
+  tax         Float
+  shipping    Float
+  total       Float
+  status      String      @default("processing") // e.g., "processing", "shipped", "delivered"
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  couponId        String?
+  coupon          Coupon?     @relation(fields: [couponId], references: [id])
+  discountApplied Float       @default(0.0)
+  
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float    // Price of the item at purchase time
+  color     String   // Color selected
+}
+
+// 5. Blog Module
+model BlogPost {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String   // HTML or markdown content
+  author      String   @default("PICCOLLO Editorial")
+  img         String   // Featured image URL
+  readTime    String   // e.g., "5 min read"
+  category    String   // e.g., "Travel Tips", "Design Styles"
+  publishedAt DateTime @default(now())
+}
+
+// 6. Store Locations
+model Store {
+  id        String   @id @default(uuid())
+  name      String
+  address   String
+  city      String
+  phone     String
+  lat       Float    // Latitude for map rendering
+  lng       Float    // Longitude for map rendering
+  hours     String   // e.g., "Mon-Sat: 10am-8pm, Sun: 11am-6pm"
+}
+
+// 7. Saved Addresses
+model Address {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   // e.g., "Home", "Office", "Billing"
+  street    String
+  city      String
+  state     String
+  zip       String
+  country   String
+  default   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 8. Product Reviews & Ratings
+model Review {
+  id        String   @id @default(uuid())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int      // 1 to 5 stars
+  comment   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, userId]) // Limits users to one review per product
+}
+
+// 9. Coupon System
+model Coupon {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  type        String    @default("percentage") // "percentage" or "fixed"
+  value       Float
+  minAmount   Float?    // Minimum order subtotal required to qualify
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  orders      Order[]
+}
